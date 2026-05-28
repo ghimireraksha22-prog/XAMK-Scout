@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Connect with Aino · Xamk</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #075E54 0%, #25D366 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 440px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .avatar-big {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #25D366;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: white;
+            margin: 0 auto 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #075E54;
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        .channels {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .channel-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .channel-btn.active {
+            border-color: #25D366;
+            background: #e8f8ee;
+            color: #075E54;
+        }
+        .input-group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border 0.2s;
+        }
+        input:focus {
+            border-color: #25D366;
+        }
+        .submit-btn {
+            width: 100%;
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+        .submit-btn:hover { background: #1da851; }
+        .privacy {
+            font-size: 11px;
+            color: #888;
+            text-align: center;
+            margin-top: 16px;
+            line-height: 1.5;
+        }
+        .success {
+            display: none;
+            text-align: center;
+            padding: 20px 0;
+        }
+        .success.show { display: block; }
+        .checkmark {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #25D366;
+            color: white;
+            font-size: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            animation: pop 0.4s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        .success h2 {
+            color: #075E54;
+            margin-bottom: 10px;
+        }
+        .success p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .form-content.hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="card">
+
+        <div class="form-content" id="formContent">
+            <div class="avatar-big">A</div>
+            <h1>Continue chatting with Aino 🇫🇮</h1>
+            <p class="subtitle">Pick where you want me to message you. I'll respond in under 1 minute.</p>
+
+            <div class="channels">
+                <button class="channel-btn active" onclick="selectChannel(this, 'whatsapp')">📱 WhatsApp</button>
+                <button class="channel-btn" onclick="selectChannel(this, 'telegram')">✈️ Telegram</button>
+                <button class="channel-btn" onclick="selectChannel(this, 'email')">📧 Email</button>
+            </div>
+
+            <div class="input-group">
+                <label id="inputLabel">WhatsApp number (with country code)</label>
+                <input type="text" id="contactInput" placeholder="+84 90 123 4567">
+            </div>
+
+            <button class="submit-btn" onclick="submitOptIn()">Connect with Aino</button>
+
+            <p class="privacy">
+                By submitting, you agree to receive messages from Xamk's AI assistant.
+                You can opt out anytime by replying STOP. We comply with GDPR.
+            </p>
+        </div>
+
+        <div class="success" id="successScreen">
+            <div class="checkmark">✓</div>
+            <h2>You're connected!</h2>
+            <p id="successMsg">Aino will message you on WhatsApp in under 1 minute. Check your phone! 📱</p>
+            <p style="margin-top:20px; font-size:12px; color:#999;">
+                You can close this window now.
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+        let selectedChannel = "whatsapp";
+
+        function selectChannel(btn, channel) {
+            document.querySelectorAll(".channel-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            selectedChannel = channel;
+
+            const label = document.getElementById("inputLabel");
+            const input = document.getElementById("contactInput");
+
+            if (channel === "whatsapp") {
+                label.textContent = "WhatsApp number (with country code)";
+                input.placeholder = "+84 90 123 4567";
+                input.type = "text";
+            } else if (channel === "telegram") {
+                label.textContent = "Telegram username";
+                input.placeholder = "@yourname";
+                input.type = "text";
+            } else {
+                label.textContent = "Email address";
+                input.placeholder = "you@example.com";
+                input.type = "email";
+            }
+            input.value = "";
+        }
+
+        function submitOptIn() {
+            const value = document.getElementById("contactInput").value.trim();
+            if (!value) {
+                alert("Please enter your contact info first!");
+                return;
+            }
+
+            document.getElementById("formContent").classList.add("hidden");
+            document.getElementById("successScreen").classList.add("show");
+
+            const successMsg = document.getElementById("successMsg");
+            if (selectedChannel === "whatsapp") {
+                successMsg.innerHTML = `Aino will message you on WhatsApp at <strong>${value}</strong> in under 1 minute. Check your phone! 📱`;
+            } else if (selectedChannel === "telegram") {
+                successMsg.innerHTML = `Aino will message you on Telegram at <strong>${value}</strong> in under 1 minute. Check Telegram! ✈️`;
+            } else {
+                successMsg.innerHTML = `Aino will email you at <strong>${value}</strong> in under 1 minute. Check your inbox! 📧`;
+            }
+        }
+    </script>
+</body>
+</html>
